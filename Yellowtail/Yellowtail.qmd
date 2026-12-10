@@ -387,3 +387,51 @@ unstandardizedv5<-ggplot(data=mom6_alt%>%filter(variable!="Tcop"&variable!="Tpar
 
 
 ```
+
+```{r echo=FALSE, warning=FALSE, include=FALSE}
+
+
+
+mom6_tr<-read.csv("Output/YellowtailMOM6_velocity3d.csv")%>%
+  mutate(model="MOM6tr")%>%select(-X)
+
+mom6tr_long<-mom6_tr%>%pivot_longer(
+    cols =-c(year, model),       
+    names_to = "variable", 
+    values_to = "values"  
+  )
+
+mom6_alt<-mom6_long%>%
+  bind_rows(mom6tr_long)%>%
+  bind_rows(mom6alt_long)%>%
+  bind_rows(glorys_long)%>%
+  bind_rows(mom6d_long)%>%
+  filter(variable %in% intersect(unique(mom6tr_long$variable), unique(mom6d_long$variable)))
+
+mom6_alt_corr<-mom6d_long%>%select(-model)%>%filter(year>=1993&year<=2022)%>%
+  rename(mom6d_values=values)%>%
+  inner_join(mom6d_long)%>%#select(-model)%>%
+  group_by(variable,model)%>%
+   mutate(standardized_mom6d= scale(mom6d_values),standardized_mom6tr= scale(values))%>%
+   summarise(
+     correlation = cor(standardized_mom6tr, standardized_mom6d),
+     .groups = "drop"
+   )%>%
+   mutate(corr=round(correlation, 3))
+
+unstandardizedv4<-ggplot(data=mom6_alt%>%filter(variable!="Tcop"&variable!="Tpart")%>%filter(model!='GLORYS'&model!='MOM6'&model!='MOM6v2')%>%
+  left_join(data.frame(mom6_alt_corr)), aes(x=year, y=values,col=model, label=corr))+
+  geom_line()+
+  facet_wrap(~variable, scales = "free_y")+
+  ggtitle("Unstandardized")+
+  geom_text(aes(x = 2010, y = 0.01, label =corr) )+
+  theme_classic()
+
+```
+
+```{r echo=FALSE, warning=FALSE}
+#| label: fig-unstandF
+#| fig-cap: "Untandardized  temperature for northern yellowtail rockfish.  MOM6depth refers to the same workflow with only the depth weighted mean introduced and the isobath / depth bug corrected."
+
+unstandardizedv4
+```
