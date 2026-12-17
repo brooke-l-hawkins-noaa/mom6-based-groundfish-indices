@@ -409,7 +409,7 @@ SSHmsnpre = annual_mean_2d(ds_ssh, ds_dist, "distance","ssh", "SSHms.n.pre", lif
 twod.ls <- list(SSHmsnpre, SSHmscpre, SSHjaspre, SSHjacpre, SSHmss, SSHmsc, SSHjas, SSHjac, MLDlarv, MLDyolk, MLDlatelarv,MLDegg)
 updated_list <- map(twod.ls, ~ tibble::rownames_to_column(.x, var = "year"))
 
-transport_df <- updated_list %>% 
+sshmld_df <- updated_list %>% 
   reduce(left_join, by = "year")%>%
   mutate(model="MOM6", year=as.numeric(year))
 
@@ -426,7 +426,7 @@ TEMPspawn = annual_mean_3d(ds_temp, ds_depth, "isobath","thetao", "TEMPspawn", l
 threed.ls <- list(TEMPspawn,TEMPpre) 
 updated_list <- map(threed.ls, ~ tibble::rownames_to_column(.x, var = "year"))
 
-transport_df <- updated_list %>% 
+temperature_df <- updated_list %>% 
   reduce(left_join, by = "year")%>%
   mutate(model="MOM6", year=as.numeric(year))
 
@@ -434,44 +434,45 @@ transport_df <- updated_list %>%
 
 ```{r echo=FALSE}
 library(ncdf4)
+devtools::load_all(here::here())
 
 # 1. Open the attached netCDF file
 nc_data <- xr$open_dataset("../STATIC/mom6_regrid_coastangle_CCS.nc")
 
-ASTage0 = transport_3d(ds_xv,ds_yv, ds_depth, nc_data, lifestage_dict, 'pjuv.age.0',precond=FALSE, TRUE)
+ASTage0 = transport_3d_alt(ds_xv,ds_yv, ds_depth, nc_data, lifestage_dict, 'pjuv.age.0',precond=FALSE, TRUE)
 
-ASTegg.s = transport_3d(ds_xv,ds_yv, ds_depth, nc_data, lifestage_dict, 'egg.s',precond=FALSE, TRUE)
+ASTegg.s = transport_3d_alt(ds_xv,ds_yv, ds_depth, nc_data, lifestage_dict, 'egg.s',precond=FALSE, TRUE)
 
-ASTlarv = transport_3d(ds_xv,ds_yv, ds_depth, nc_data, lifestage_dict, 'larv',precond=FALSE, TRUE)
+ASTlarv = transport_3d_alt(ds_xv,ds_yv, ds_depth, nc_data, lifestage_dict, 'larv',precond=FALSE, TRUE)
 
-ASTlatelarv = transport_3d(ds_xv,ds_yv, ds_depth, nc_data, lifestage_dict, 'latelarv',precond=FALSE, TRUE)
+ASTlatelarv = transport_3d_alt(ds_xv,ds_yv, ds_depth, nc_data, lifestage_dict, 'latelarv',precond=FALSE, TRUE)
 
-ASTyolk = transport_3d(ds_xv,ds_yv, ds_depth, nc_data, lifestage_dict, 'yolk',precond=FALSE, TRUE)
+ASTyolk = transport_3d_alt(ds_xv,ds_yv, ds_depth, nc_data, lifestage_dict, 'yolk',precond=FALSE, TRUE)
 
-ASTegg.s = transport_3d(ds_xv,ds_yv, ds_depth, nc_data, lifestage_dict, 'egg',precond=FALSE, TRUE)
+ASTegg.s = transport_3d_alt(ds_xv,ds_yv, ds_depth, nc_data, lifestage_dict, 'egg',precond=FALSE, TRUE)
 
-CSTpjuv.age.0.s  = transport_3d(ds_xv,ds_yv, ds_depth, nc_data, lifestage_dict, 'pjuv.age.0.s',precond=FALSE, TRUE)
+CSTpjuv.age.0.s  = transport_3d_alt(ds_xv,ds_yv, ds_depth, nc_data, lifestage_dict, 'pjuv.age.0.s',precond=FALSE, TRUE)
 
-CSTpjuv.age.0.n  = transport_3d(ds_xv,ds_yv, ds_depth, nc_data, lifestage_dict, 'pjuv.age.0.n',precond=FALSE, TRUE)
+CSTpjuv.age.0.n  = transport_3d_alt(ds_xv,ds_yv, ds_depth, nc_data, lifestage_dict, 'pjuv.age.0.n',precond=FALSE, TRUE)
 
-CSTegg.n = transport_3d(ds_xv,ds_yv, ds_depth, nc_data, lifestage_dict, 'egg.n',precond=FALSE, TRUE)
+CSTegg.n = transport_3d_alt(ds_xv,ds_yv, ds_depth, nc_data, lifestage_dict, 'egg.n',precond=FALSE, TRUE)
 
-CSTlarv.n  = transport_3d(ds_xv,ds_yv, ds_depth, nc_data, lifestage_dict, 'larv.n',precond=FALSE, TRUE)
+CSTlarv.n  = transport_3d_alt(ds_xv,ds_yv, ds_depth, nc_data, lifestage_dict, 'larv.n',precond=FALSE, TRUE)
 
-CSTlarv.s = transport_3d(ds_xv,ds_yv, ds_depth, nc_data, lifestage_dict, 'larv.s',precond=FALSE, TRUE)
+CSTlarv.s = transport_3d_alt(ds_xv,ds_yv, ds_depth, nc_data, lifestage_dict, 'larv.s',precond=FALSE, TRUE)
 
-CSTlatelarv.n  = transport_3d(ds_xv,ds_yv, ds_depth, nc_data, lifestage_dict, 'latelarv.n',precond=FALSE, TRUE)
+CSTlatelarv.n  = transport_3d_alt(ds_xv,ds_yv, ds_depth, nc_data, lifestage_dict, 'latelarv.n',precond=FALSE, TRUE)
 
-CSTlatelarv.s = transport_3d(ds_xv,ds_yv, ds_depth, nc_data, lifestage_dict, 'latelarv.s',precond=FALSE, TRUE)
+CSTlatelarv.s = transport_3d_alt(ds_xv,ds_yv, ds_depth, nc_data, lifestage_dict, 'latelarv.s',precond=FALSE, TRUE)
 
-CSTyolk.n = transport_3d(ds_xv,ds_yv, ds_depth, nc_data, lifestage_dict, 'yolk.n',precond=FALSE, TRUE)
+CSTyolk.n = transport_3d_alt(ds_xv,ds_yv, ds_depth, nc_data, lifestage_dict, 'yolk.n',precond=FALSE, TRUE)
 
-CSTyolk.s = transport_3d(ds_xv,ds_yv, ds_depth, nc_data, lifestage_dict, 'yolk.s',precond=FALSE, TRUE)
+CSTyolk.s = transport_3d_alt(ds_xv,ds_yv, ds_depth, nc_data, lifestage_dict, 'yolk.s',precond=FALSE, TRUE)
 
 transport.ls <- list(CSTyolk.s, CSTyolk.n, CSTlatelarv.s, CSTlatelarv.n, CSTlarv.s, CSTlarv.n, CSTegg.n, CSTpjuv.age.0.n, CSTpjuv.age.0.s,ASTegg.s, ASTyolk, ASTlatelarv, ASTlarv, ASTage0)
 updated_list <- map(transport.ls, ~ tibble::rownames_to_column(.x, var = "year"))
 
-transport_df <- updated_list %>% 
+transport_df_alt <- updated_list %>% 
   reduce(left_join, by = "year")%>%
   mutate(model="MOM6", year=as.numeric(year))
 
@@ -493,89 +494,11 @@ EKEms.c  = surface_eke(ds_xv,ds_yv, ds_dist, "distance", lifestage_dict, 'ms.c',
 EKE.ls <- list(EKEja.s,EKEja.c,EKEms.s,EKEms.c)
 EKE_list <- map(EKE.ls, ~ tibble::rownames_to_column(.x, var = "year"))
 
-transport_df <- EKE_list %>% 
+eke_df <- EKE_list %>% 
   reduce(left_join, by = "year")%>%
   mutate(model="MOM6", year=as.numeric(year))
 
 
-```
-
-ROMS comparison
-
-```{r echo=FALSE}
-new_roms<-read.csv("Data_ROMS.for.hake.analysis.mean.2011.2021.csv")%>%
-  mutate(model="ROMS")
-old_roms<-read.csv("Data_ROMS.for.hake.analysis.mean.1980.2010.csv")%>%
-  mutate(model="ROMS")
-roms<-new_roms%>%bind_rows(old_roms)
-
- roms_long<-old_roms%>%pivot_longer(
-    cols =-c(year, model),       
-    names_to = "variable", 
-    values_to = "values"  
-  )%>%filter(year>=1994&year<=2010)
- 
- 
-mom6_long<-transport_df%>%
-  mutate(model="MOM6")%>%pivot_longer(
-    cols =-c(year, model),       
-    names_to = "variable", 
-    values_to = "values"  
-  )%>%filter(year>=1994&year<=2010)
-
-mom6_roms<-mom6_long%>%
-  bind_rows(roms_long)%>%
-  filter(variable %in% intersect(unique(mom6_long$variable), unique(roms_long$variable)))
-
-mom6_roms_corr<-mom6_long%>%select(-model)%>%
-  rename(mom6_values=values)%>%
-  inner_join(roms_long)%>%#select(-model))%>%
-  group_by(variable,model)%>%
-   mutate(standardized_mom6= scale(mom6_values),standardized_roms= scale(values))%>%
-   summarise(
-     correlation = cor(standardized_mom6, standardized_roms),
-     .groups = "drop"
-   )%>%
-   mutate(corr=round(correlation, 3))
- 
-
-unstandardized<-ggplot(data=mom6_roms, aes(x=year, y=values,col=model))+
-  geom_line()+
-  facet_wrap(~variable, scales = "free_y")+
-  ggtitle("Unstandardized")+
-  theme_classic()
-
-mom6_roms_stand<-mom6_roms%>%
-  group_by(model, variable)%>%
-  mutate(standardized_values= scale(values))%>%
-  ungroup()%>%
-  left_join(data.frame(mom6_roms_corr))
-
-standardized <- ggplot(data=mom6_roms_stand, aes(x=year, y=standardized_values,col=model))+
-  geom_line()+
-  facet_wrap(~variable, scales='free_y')+
-  ggtitle("Standardized")+
-  geom_text(aes(x = 2000, y = 2, label =corr) ) +
-  theme_classic()
-
-
-ggsave(
-  filename = "unstandardized3d.png",
-  plot = unstandardized,
-  width = 8,       # Horizontal width
-  height = 6,      # Vertical height
-  units = "in",    # Units for width/height ("in", "cm", "mm", or "px")
-  dpi = 300        # 300 DPI is standard print/publication quality
-)
-
-ggsave(
-  filename = "standardized3d.png",
-  plot = standardized,
-  width = 8,       # Horizontal width
-  height = 6,      # Vertical height
-  units = "in",    # Units for width/height ("in", "cm", "mm", or "px")
-  dpi = 300        # 300 DPI is standard print/publication quality
-)
 ```
 
 ```{r echo=FALSE}
@@ -657,6 +580,18 @@ preconditioning <-wide_lifestage_summary%>%
 
 # 6. Full dataset
 full_dataset <- left_join(preconditioning,wide_lifestage_summary)
-write.csv(full_dataset, "Output/ERRDAP_var.csv", row.names = FALSE)
+
+```
+
+
+```{r echo=FALSE}
+full_ts<-eke_df%>%
+  left_join(transport_df_alt)%>%
+  left_join(temperature_df)%>%
+  left_join(sshmld_df)%>%
+  left_join(full_dataset) 
+
+write.csv(full_ts, "Output/hake2027.csv", row.names = FALSE)
+
 
 ```

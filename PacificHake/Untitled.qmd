@@ -1,0 +1,458 @@
+---
+title: "Environmental indices of Pacific hake recruitment derived from MOM6-COBALT-NEP10k"
+format: pdf
+editor: visual
+author: Megan L. Feddern
+---
+
+
+```{r, include=FALSE}
+# Check current working directory
+devtools::load_all(here::here())
+library(dplyr)
+library(ncdf4)
+library(tidyr)
+library(corrplot)
+library(rerddap)
+library(ggplot2)
+library(rerddap)
+library(ggplot2)
+library(lubridate)
+library(rerddap)
+library(purrr)
+library(stringr)
+library(reticulate)
+```
+ 
+## Prior ROMS based indices of recruitment
+
+@Vestfals2023 examined the relationship between recruitment deviations from the 2020 hake stock assessment (@grandin2020) and model output for the California Current Ecosystem (CCE) configuration of the Regional Ocean Modeling System (ROMS) with data assimilation (@Neveu2016). Although recruitment estimates from the 2020 Pacific hake stock assessment were available from 1966 - 2019, the analysis was constrained to the 1980 - 2010 period for which a self consistent, high-resolution regional ocean reanalysis was available to provide three-dimensional oceanographic conditions. Previous work identified distinct discontinuities between 2010 and 2011 for ROMS output (@haltuch2021). These discontinuities were particularly pronounced for alongshore transport and temperature conditions on scales spatiotemporally relevant to the life history of other groundfish species on the US West Coast (i.e., Petrale sole, @haltuch2021). As such, it was determined that post-2010 ROMS output may not be reliable for characterizing the physical environment that influences groundfish recruitment and that fitting models to the entire 1980 - present time period may indicate nonstationary processes that are a artifact of the model configuration rather than true environmental variability (@haltuch2021; @vestfals2023). 
+
+Based on this 1980 - 2010 time period and ROMS output, @vestfals2023 found that:
+
+a) alongshore transport during the yolk-sac larvae lifestage negatively impacts recruitment as northward advection away from juvenile nursery areas decreases recruitment (AST~yolk~)
+b) bifurcation index during preconditioning is negatviely associated with recruitment as a more northward bifurcation of the North Pacific Current leads to increased transport of enriched subarctic waters (BI~pre~)
+c) eddy-kinetic energy during May - April in the central CCE negatively impacts recruitment as the intensity of mesoscale turbulence increases (EKE~pre.MS.c~)
+d) availability of herring as a prey source during preconditioning impacts energy allocation for reproduction, ultimately impacting recruitment (PREY~pre.her~)
+e) the number of storm days during first-feeding larvae leads to poorer feeding conditions and lower survival to recruitment (STORMD~larv~)
+
+Collectively, these conditions explained 59% of the variability in recruitment deviations from 1980 - 2010. Additional conditions, such as the North Pacific Gyre Oscillation (NPGO), Pacific Decadal Oscillation (PDO), and upwelling during precondition also explained patterns in recruitment for Pacific hake.
+
+## Transition from ROMS to GLORYS based environmental indices for risk tables
+
+Since 2013, the California Current Ecosystem (CCE) has undergone dramatic physical and biological transformations [@cavole2016]. Historically characterized by seasonal wind-driven upwelling of cold, nutrient-rich waters, the system has experienced an unprecedented series of thermal anomalies, biogeochemical stressors, and trophic reorganizations over the past decade and a half. Beginning with the unprecedented 2013–2016 Northeast Pacific marine heatwave (colloquially known as "The Blob") [@bond2015] and overlapping with the strong 2015–2016 El Niño [@dilorenzo2016], the CCE entered a period of heightened thermal variability. Subsequent heatwaves—such as the 2019–2020 event and record-breaking coastal warming in 2025–2026—have demonstrated that extreme warming events are occurring with greater frequency and intensity [@gentemann2017]. Alongside surface warming, subsurface waters in the northern and central CCE have experienced worsening seasonal hypoxia (low dissolved oxygen) and declining pH [@chan2008; @feely2008]. Stronger thermal stratification inhibits vertical mixing, trapping nutrient-rich but oxygen-poor water near the continental shelf and increasing stress on benthic organisms.
+
+These dramatic changes motivated a subsequent analysis that utilized an alternative ocean modelling product, Copernicus Marine and Environmental Monitoring Service (CMEMS) Global Ocean Physics Reanalysis (GLORYS @Lellouche2021), which is a global ocean eddy-resolving oceanographic model from 1993 onward. The preliminary results of this reanalysis identified additional conditions that @vestfals2023 hypothesized to be drivers of Pacific hake recruitment (K. Marshall, pers. comm.) 
+
+a) Water column temperature during spawning acts as a cue with fish less likely to spawn at high temperatures but growth rate of larvae also increases resulting in a u-shaped relationship (TEMP~spawn~)
+b) alongshore transport during the egg lifestage negatively impacts recruitment as northward advection away from juvenile nursery areas decreases recruitment (AST~egg~)
+c) Mixed layer depth during the yolk-sac stage is negatively associated with recruitment as larvae aggregate at base of mixed layer so mixed layer depth may limit how far they rise in the water column affecting transport (MLD~yolk~)
+d) Higher sea surface is indicative of higher productivity and better conditions for copepods which may increase prey availability during preconditioning positively impacting recruitment (SSH~JA.c~)
+e)  Mixed layer depth during the larval stage larvae aggregate at base of mixed layer so mixed layer depth may limit how far they rise in the water column affecting later transport, and possibly less competition and predation when mixed layer shallower (MLD~latelarv~)
+
+Based on the initial analysis by @vesfals2023 and the subsequent analysis using GLORYS (K. Marshall, pers. comm.) a suite of 11 environmental and ecological variables are used to interpret ecosystem conditions influencing Pacific hake recruitment in previsou assessments [@Johnson2025; @Edwards2026], five of which are derived from ocean model output: TEMP~spawn~, MLD~latelarv~, MLD~yolk~,  AST~egg~, SSH~JA.c~.
+
+## Development of MOM6-COBALT-NEP10k 
+
+## Comparison of environmental indices of recruitment across ocean model products
+
+## Reccommendations for future applications
+
+```{r echo=FALSE, include=FALSE}
+#reading in the data for MOM6, ROMs and GLORYs
+new_roms<-read.csv("Data_ROMS.for.hake.analysis.mean.2011.2021.csv")%>%
+  mutate(model="ROMS")
+old_roms<-read.csv("Data_ROMS.for.hake.analysis.mean.1980.2010.csv")%>%
+  mutate(model="ROMS")
+roms<-new_roms%>%bind_rows(old_roms)
+roms_long<-old_roms%>%pivot_longer(
+    cols =-c(year, model),       
+    names_to = "variable", 
+    values_to = "values"  
+  )%>%filter(year>=1994&year<=2010)
+
+
+mom6<- read.csv('Output/hake2027.csv')
+mom6_long<-mom6%>%
+  mutate(model="MOM6")%>%pivot_longer(
+    cols =-c(year, model),       
+    names_to = "variable", 
+    values_to = "values"  
+  )
+
+glorys<- read.csv('DATA_glorys_hake.csv')
+glorys_long<-glorys%>%
+  mutate(model="GLORYS")%>%pivot_longer(
+    cols =-c(year, model),       
+    names_to = "variable", 
+    values_to = "values"  
+  )
+
+
+```
+
+```{r echo=FALSE, include=FALSE}
+#combining both ocean model datasets for comparison 
+
+mom6_roms<-mom6_long%>%filter(year>=1994&year<=2010)%>%
+  bind_rows(roms_long)%>%
+  filter(variable %in% intersect(unique(mom6_long$variable), unique(roms_long$variable)))
+
+mom6_glorys<-mom6_long%>%filter(year>=1994&year<=2023)%>%
+  bind_rows(glorys_long)%>%
+  filter(variable %in% intersect(unique(mom6_long$variable), unique(glorys_long$variable)))
+
+roms_glorys<-roms_long%>%filter(year>=1994&year<=2010)%>%
+  bind_rows(glorys_long)%>%
+  filter(variable %in% intersect(unique(roms_long$variable), unique(glorys_long$variable)))
+
+```
+
+```{r echo=FALSE, include=FALSE}
+#calculating comparison statistics
+
+mom6_roms_corr<-mom6_long%>%select(-model)%>%
+  rename(mom6_values=values)%>%
+  inner_join(roms_long)%>%#select(-model))%>%
+  group_by(variable,model)%>%
+   mutate(standardized_mom6= scale(mom6_values),standardized_roms= scale(values))%>%
+   summarise(
+     correlation = cor(standardized_mom6, standardized_roms),
+     .groups = "drop"
+   )%>%
+   mutate(corr=round(correlation, 3))
+
+mom6_roms_bias<-mom6_long%>%select(-model)%>%
+  rename(mom6_values=values)%>%
+  inner_join(roms_long)%>%#select(-model))%>%
+  group_by(variable,model)%>%
+   summarise(
+    biassumm = mean(mom6_values-values),
+     .groups = "drop"
+   )%>%
+   mutate(bias=round(biassumm, 3))
+
+mom6_roms_stand<-mom6_roms%>%
+  group_by(model, variable)%>%
+  mutate(standardized_value=scale(values))%>%
+  ungroup()%>%
+  left_join(data.frame(mom6_roms_corr))%>%
+  left_join(data.frame(mom6_roms_bias))
+
+
+mom6_glorys_corr<-mom6_long%>%select(-model)%>%
+  filter(year>=1994&year<=2023)%>%
+  rename(mom6_values=values)%>%
+  inner_join(glorys_long)%>%#select(-model))%>%
+  group_by(variable,model)%>%
+   mutate(standardized_mom6= scale(mom6_values),standardized_glorys= scale(values))%>%
+   summarise(
+     correlation = cor(standardized_mom6, standardized_glorys),
+     .groups = "drop"
+   )%>%
+   mutate(corr=round(correlation, 3))
+
+mom6_glorys_bias<-mom6_long%>%select(-model)%>%
+  filter(year>=1994&year<=2023)%>%
+  rename(mom6_values=values)%>%
+  inner_join(glorys_long)%>%#select(-model))%>%
+  group_by(variable,model)%>%
+   summarise(
+    biassumm = mean(mom6_values-values),
+     .groups = "drop"
+   )%>%
+   mutate(bias=round(biassumm, 3))
+
+mom6_glorys_stand<-mom6_glorys%>%
+  group_by(model, variable)%>%
+  mutate(standardized_value=scale(values))%>%
+  ungroup()%>%
+  left_join(data.frame(mom6_glorys_corr))%>%
+  left_join(data.frame(mom6_glorys_bias))
+
+
+roms_glorys_corr<-roms_long%>%select(-model)%>%
+  filter(year>=1994&year<=2010)%>%
+  rename(roms_values=values)%>%
+  inner_join(glorys_long)%>%#select(-model))%>%
+  group_by(variable,model)%>%
+   mutate(standardized_roms= scale(roms_values),standardized_glorys= scale(values))%>%
+   summarise(
+     correlation = cor(standardized_roms, standardized_glorys),
+     .groups = "drop"
+   )%>%
+   mutate(corr=round(correlation, 3))
+
+roms_glorys_bias<-roms_long%>%select(-model)%>%
+  filter(year>=1994&year<=2010)%>%
+  rename(roms_values=values)%>%
+  inner_join(glorys_long)%>%#select(-model))%>%
+  group_by(variable,model)%>%
+   summarise(
+    biassumm = mean(roms_values-values),
+     .groups = "drop"
+   )%>%
+   mutate(bias=round(biassumm, 3))
+
+roms_glorys_stand<-roms_glorys%>%
+  group_by(model, variable)%>%
+  mutate(standardized_value=scale(values))%>%
+  ungroup()%>%
+  left_join(data.frame(roms_glorys_corr))%>%
+  left_join(data.frame(roms_glorys_bias))
+```
+
+# Risk table variables
+
+# Comparison of ROMs and MOM6
+
+```{r echo=FALSE}
+#| label: fig-romsmom6-unst
+#| fig-cap: "Comparison of unstandardized oceanographic variables between MOM6 and ROMS."
+#| fig-width: 7
+#| fig-height: 5.5
+#| fig-dpi: 300
+#| out-width: "100%"
+
+risk_names <- list("EKEms.s", "TEMPspawn","ASTegg", "MLDyolk","SSHja.c", "MLDlatelarv")
+df_risk <- mom6_roms_stand %>% 
+  filter(str_detect(variable, str_c(risk_names, collapse = "|")))
+
+
+ylim<- c(-3,4)
+ytext<-3
+xtext<-2006
+
+ggplot(data=df_risk, aes(x=year, y=values,col=model))+
+  geom_line()+
+  facet_wrap(~variable, scales = "free_y")+
+    geom_text(
+    data = df_risk %>% filter(model == 'ROMS') %>% distinct(variable, .keep_all = TRUE),
+    aes(x = Inf, y = Inf, label = paste0("bias = ", bias)),
+    hjust = 1.1,      # Nudges text slightly left from the right edge
+    vjust = 1.5,      # Nudges text slightly down from the top edge
+    show.legend = FALSE
+  ) + 
+  ggtitle("Unstandardized")+
+  theme_classic()+
+  theme(legend.position = "bottom")
+
+
+```
+
+
+```{r echo=FALSE}
+#| label: fig-romsmom6-st
+#| fig-cap: "Comparison of standardized oceanographic variables between MOM6 and ROMS."
+#| fig-width: 7
+#| fig-height: 5.5
+#| fig-dpi: 300
+#| out-width: "100%"
+
+
+ggplot(data=df_risk, aes(x=year, y=standardized_value,col=model))+
+  geom_line()+
+  facet_wrap(~variable, scales = "free_y")+
+  ggtitle("Standardized")+
+  ylim(ylim)+
+  geom_text(data=df_risk%>%filter(model=='ROMS'),aes(x = xtext, y =ytext, label = paste0("r = ", corr))) +
+  theme_classic()+
+  theme(legend.position = "bottom")
+```
+
+```{r echo=FALSE, warning=FALSE}
+risk_names <- list("EKEms.s", "TEMPspawn","ASTegg", "MLDyolk","SSHja.c", "MLDlatelarv")
+df_risk <- mom6_glorys_stand %>% 
+  filter(str_detect(variable, str_c(risk_names, collapse = "|")))
+
+ggplot(data=df_risk, aes(x=year, y=values,col=model))+
+  geom_line()+
+  facet_wrap(~variable, scales = "free_y")+
+    geom_text(
+    data = df_risk %>% filter(model == 'GLORYS') %>% distinct(variable, .keep_all = TRUE),
+    aes(x = Inf, y = Inf, label = paste0("bias = ", bias)),
+    hjust = 1.1,      # Nudges text slightly left from the right edge
+    vjust = 1.5,      # Nudges text slightly down from the top edge
+    show.legend = FALSE
+  ) + 
+  ggtitle("Unstandardized")+
+  theme_classic()
+
+ggplot(data=df_risk, aes(x=year, y=standardized_value,col=model))+
+  geom_line()+
+  facet_wrap(~variable, scales = "free_y")+
+  ggtitle("Standardized")+
+  ylim(ylim)+
+  geom_text(data=df_risk%>%filter(model=='GLORYS'),aes(x = xtext, y =ytext, label = paste0("r = ", corr))) +
+  theme_classic()
+```
+
+
+```{r echo=FALSE, warning=FALSE}
+risk_names <- list("EKEms.s", "TEMPspawn","ASTegg", "MLDyolk","SSHja.c", "MLDlatelarv")
+df_risk <- roms_glorys_stand%>%
+  filter(year>=1994&year<=2010) %>% 
+  filter(str_detect(variable, str_c(risk_names, collapse = "|")))
+
+ggplot(data=df_risk, aes(x=year, y=values,col=model))+
+  geom_line()+
+  facet_wrap(~variable, scales = "free_y")+
+    geom_text(
+    data = df_risk %>% filter(model == 'GLORYS') %>% distinct(variable, .keep_all = TRUE),
+    aes(x = Inf, y = Inf, label = paste0("bias = ", bias)),
+    hjust = 1.1,      # Nudges text slightly left from the right edge
+    vjust = 1.5,      # Nudges text slightly down from the top edge
+    show.legend = FALSE
+  ) + 
+  ggtitle("Unstandardized")+
+  theme_classic()
+
+ggplot(data=df_risk, aes(x=year, y=standardized_value,col=model))+
+  geom_line()+
+  facet_wrap(~variable, scales = "free_y")+
+  ggtitle("Standardized")+
+  ylim(ylim)+
+  geom_text(data=df_risk%>%filter(model=='GLORYS'),aes(x = xtext, y =ytext, label = paste0("r = ", corr))) +
+  theme_classic()
+```
+
+
+```{r echo=FALSE, warning=FALSE, include=FALSE}
+
+df_temp <- mom6_roms_stand %>%
+  filter(str_detect(variable, "TEMP"))
+
+
+ggplot(data=df_temp, aes(x=year, y=values,col=model))+
+  geom_line()+
+  facet_wrap(~variable)+
+    geom_text(data=df_temp%>%filter(model=='ROMS'),aes(x = xtext, y=9, label = paste0("bias = ", bias))) +
+  ggtitle("Unstandardized")+
+  theme_classic()
+
+ggplot(data=df_temp, aes(x=year, y=standardized_value,col=model))+
+  geom_line()+
+  facet_wrap(~variable)+
+  ggtitle("Standardized")+
+  ylim(ylim)+
+  geom_text(data=df_temp%>%filter(model=='ROMS'),aes(x = xtext, y =ytext, label = paste0("r = ", corr))) +
+  theme_classic()
+
+
+```
+
+
+```{r echo=FALSE, include=FALSE}
+
+df_ssh <- mom6_roms_stand %>%
+  filter(str_detect(variable, "SSH"))
+
+ggplot(data=df_ssh, aes(x=year, y=values,col=model))+
+  geom_line()+
+  geom_text(data=df_ssh%>%filter(model=='ROMS'),aes(x = xtext, y=0.2, label = paste0("bias = ", bias))) +
+  facet_wrap(~variable)+
+  ggtitle("Unstandardized")+
+  theme_classic()
+
+ggplot(data=df_ssh, aes(x=year, y=standardized_value,col=model))+
+  geom_line()+
+  facet_wrap(~variable)+
+  ggtitle("Standardized")+
+  ylim(ylim)+
+  geom_text(data=df_ssh%>%filter(model=='ROMS'),aes(x = xtext, y = ytext,label = paste0("r = ", corr)))+
+  theme_classic()
+
+
+```
+
+```{r echo=FALSE, include=FALSE}
+
+df_mld <- mom6_roms_stand %>%
+  filter(str_detect(variable, "MLD"))
+
+ggplot(data=df_mld, aes(x=year, y=values,col=model))+
+  geom_line()+
+    geom_text(data=df_mld%>%filter(model=='ROMS'),aes(x = xtext, y=55, label = paste0("bias = ", bias))) +
+  facet_wrap(~variable)+
+  ggtitle("Unstandardized")+
+  theme_classic()
+
+ggplot(data=df_mld, aes(x=year, y=standardized_value,col=model))+
+  geom_line()+
+  facet_wrap(~variable)+
+  ggtitle("Standardized")+
+  ylim(ylim)+
+  geom_text(data=df_mld%>%filter(model=='ROMS'),aes(x = xtext, y = ytext, label = paste0("r = ", corr))) +
+  theme_classic()
+
+
+```
+
+```{r echo=FALSE, include=FALSE}
+
+df_cst <- mom6_roms_stand %>%
+  filter(str_detect(variable, "CST"))
+
+ggplot(data=df_cst, aes(x=year, y=values,col=model))+
+  geom_line()+
+  facet_wrap(~variable)+
+  geom_text(data=df_cst%>%filter(model=='ROMS'),aes(x = xtext, y=0.02, label = paste0("bias = ", bias))) +
+  ggtitle("Unstandardized")+
+  theme_classic()
+
+ggplot(data=df_cst, aes(x=year, y=standardized_value,col=model))+
+  geom_line()+
+  facet_wrap(~variable)+
+  ggtitle("Standardized")+
+  ylim(ylim)+
+  geom_text(data=df_cst%>%filter(model=='ROMS'),aes(x = xtext, y = ytext, label = paste0("r = ", corr))) +
+  theme_classic()
+
+
+```
+
+```{r echo=FALSE, include=FALSE}
+
+df_ast <- mom6_roms_stand %>%
+  filter(str_detect(variable, "AST"))
+
+ggplot(data=df_ast, aes(x=year, y=values,col=model))+
+  geom_line()+
+  facet_wrap(~variable)+
+  ggtitle("Unstandardized")+
+    geom_text(data=df_ast%>%filter(model=='ROMS'),aes(x = xtext, y=0.05, label = paste0("bias = ", bias))) +
+  theme_classic()
+
+ggplot(data=df_ast, aes(x=year, y=standardized_value,col=model))+
+  geom_line()+
+  facet_wrap(~variable)+
+  ggtitle("Standardized")+
+  ylim(ylim)+
+  geom_text(data=df_ast%>%filter(model=='ROMS'),aes(x = xtext, y = ytext,label = paste0("r = ", corr)))+
+  theme_classic()
+
+
+```
+
+```{r echo=FALSE, include=FALSE}
+
+df_eke <- mom6_roms_stand %>%
+  filter(str_detect(variable, "EKE"))
+
+ggplot(data=df_eke, aes(x=year, y=values,col=model))+
+  geom_line()+
+  facet_wrap(~variable)+
+      geom_text(data=df_eke%>%filter(model=='ROMS'),aes(x = xtext, y=0.02, label = paste0("bias = ", bias))) +
+  ggtitle("Unstandardized")+
+  theme_classic()
+
+ggplot(data=df_eke, aes(x=year, y=standardized_value,col=model))+
+  geom_line()+
+  facet_wrap(~variable)+
+  ggtitle("Standardized")+
+  ylim(ylim)+
+  geom_text(data=df_eke%>%filter(model=='ROMS'),aes(x = xtext, y = ytext,label = paste0("r = ", corr)))+
+  theme_classic()
+
+
+```
