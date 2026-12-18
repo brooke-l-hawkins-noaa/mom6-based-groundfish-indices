@@ -1,10 +1,11 @@
 ---
 title: "Environmental indices of Pacific hake recruitment derived from MOM6-COBALT-NEP10k"
+author: "Megan L. Feddern"
 format: pdf
 editor: visual
-author: Megan L. Feddern
+bibliography: references.bib
+csl: apa.csl
 ---
-
 
 ```{r, include=FALSE}
 # Check current working directory
@@ -23,18 +24,18 @@ library(purrr)
 library(stringr)
 library(reticulate)
 ```
- 
+
 ## Prior ROMS based indices of recruitment
 
-@Vestfals2023 examined the relationship between recruitment deviations from the 2020 hake stock assessment (@grandin2020) and model output for the California Current Ecosystem (CCE) configuration of the Regional Ocean Modeling System (ROMS) with data assimilation (@Neveu2016). Although recruitment estimates from the 2020 Pacific hake stock assessment were available from 1966 - 2019, the analysis was constrained to the 1980 - 2010 period for which a self consistent, high-resolution regional ocean reanalysis was available to provide three-dimensional oceanographic conditions. Previous work identified distinct discontinuities between 2010 and 2011 for ROMS output (@haltuch2021). These discontinuities were particularly pronounced for alongshore transport and temperature conditions on scales spatiotemporally relevant to the life history of other groundfish species on the US West Coast (i.e., Petrale sole, @haltuch2021). As such, it was determined that post-2010 ROMS output may not be reliable for characterizing the physical environment that influences groundfish recruitment and that fitting models to the entire 1980 - present time period may indicate nonstationary processes that are a artifact of the model configuration rather than true environmental variability (@haltuch2021; @vestfals2023). 
+@vestfals2023 examined the relationship between recruitment deviations from the 2020 hake stock assessment (@grandin2020) and model output for the California Current Ecosystem (CCE) configuration of the Regional Ocean Modeling System (ROMS) with data assimilation (@neveu2016). Although recruitment estimates from the 2020 Pacific hake stock assessment were available from 1966 - 2019, the analysis was constrained to the 1980 - 2010 period for which a self consistent, high-resolution regional ocean reanalysis was available to provide three-dimensional oceanographic conditions. Previous work identified distinct discontinuities between 2010 and 2011 for ROMS output (@taylor2023). These discontinuities were particularly pronounced for alongshore transport and temperature conditions on scales spatiotemporally relevant to the life history of other groundfish species on the US West Coast (i.e., Petrale sole, @taylor2023). As such, it was determined that post-2010 ROMS output may not be reliable for characterizing the physical environment that influences groundfish recruitment and that fitting models to the entire 1980 - present time period may indicate nonstationary processes that are a artifact of the model configuration rather than true environmental variability (@taylor2023; @vestfals2023).
 
 Based on this 1980 - 2010 time period and ROMS output, @vestfals2023 found that:
 
-a) alongshore transport during the yolk-sac larvae lifestage negatively impacts recruitment as northward advection away from juvenile nursery areas decreases recruitment (AST~yolk~)
-b) bifurcation index during preconditioning is negatviely associated with recruitment as a more northward bifurcation of the North Pacific Current leads to increased transport of enriched subarctic waters (BI~pre~)
-c) eddy-kinetic energy during May - April in the central CCE negatively impacts recruitment as the intensity of mesoscale turbulence increases (EKE~pre.MS.c~)
-d) availability of herring as a prey source during preconditioning impacts energy allocation for reproduction, ultimately impacting recruitment (PREY~pre.her~)
-e) the number of storm days during first-feeding larvae leads to poorer feeding conditions and lower survival to recruitment (STORMD~larv~)
+a)  alongshore transport during the yolk-sac larvae lifestage negatively impacts recruitment as northward advection away from juvenile nursery areas decreases recruitment (AST~yolk~)
+b)  bifurcation index during preconditioning is negatviely associated with recruitment as a more northward bifurcation of the North Pacific Current leads to increased transport of enriched subarctic waters (BI~pre~)
+c)  eddy-kinetic energy during May - April in the central CCE negatively impacts recruitment as the intensity of mesoscale turbulence increases (EKE~pre.MS.c~)
+d)  availability of herring as a prey source during preconditioning impacts energy allocation for reproduction, ultimately impacting recruitment (PREY~pre.her~)
+e)  the number of storm days during first-feeding larvae leads to poorer feeding conditions and lower survival to recruitment (STORMD~larv~)
 
 Collectively, these conditions explained 59% of the variability in recruitment deviations from 1980 - 2010. Additional conditions, such as the North Pacific Gyre Oscillation (NPGO), Pacific Decadal Oscillation (PDO), and upwelling during precondition also explained patterns in recruitment for Pacific hake.
 
@@ -42,19 +43,41 @@ Collectively, these conditions explained 59% of the variability in recruitment d
 
 Since 2013, the California Current Ecosystem (CCE) has undergone dramatic physical and biological transformations [@cavole2016]. Historically characterized by seasonal wind-driven upwelling of cold, nutrient-rich waters, the system has experienced an unprecedented series of thermal anomalies, biogeochemical stressors, and trophic reorganizations over the past decade and a half. Beginning with the unprecedented 2013–2016 Northeast Pacific marine heatwave (colloquially known as "The Blob") [@bond2015] and overlapping with the strong 2015–2016 El Niño [@dilorenzo2016], the CCE entered a period of heightened thermal variability. Subsequent heatwaves—such as the 2019–2020 event and record-breaking coastal warming in 2025–2026—have demonstrated that extreme warming events are occurring with greater frequency and intensity [@gentemann2017]. Alongside surface warming, subsurface waters in the northern and central CCE have experienced worsening seasonal hypoxia (low dissolved oxygen) and declining pH [@chan2008; @feely2008]. Stronger thermal stratification inhibits vertical mixing, trapping nutrient-rich but oxygen-poor water near the continental shelf and increasing stress on benthic organisms.
 
-These dramatic changes motivated a subsequent analysis that utilized an alternative ocean modelling product, Copernicus Marine and Environmental Monitoring Service (CMEMS) Global Ocean Physics Reanalysis (GLORYS @Lellouche2021), which is a global ocean eddy-resolving oceanographic model from 1993 onward. The preliminary results of this reanalysis identified additional conditions that @vestfals2023 hypothesized to be drivers of Pacific hake recruitment (K. Marshall, pers. comm.) 
+These dramatic changes motivated a subsequent analysis that utilized an alternative ocean modelling product, Copernicus Marine and Environmental Monitoring Service (CMEMS) Global Ocean Physics Reanalysis (GLORYS @lellouche2021), which is a global ocean eddy-resolving oceanographic model from 1993 onward. The preliminary results of this reanalysis identified additional conditions that @vestfals2023 hypothesized to be drivers of Pacific hake recruitment (K. Marshall, pers. comm.)
 
-a) Water column temperature during spawning acts as a cue with fish less likely to spawn at high temperatures but growth rate of larvae also increases resulting in a u-shaped relationship (TEMP~spawn~)
-b) alongshore transport during the egg lifestage negatively impacts recruitment as northward advection away from juvenile nursery areas decreases recruitment (AST~egg~)
-c) Mixed layer depth during the yolk-sac stage is negatively associated with recruitment as larvae aggregate at base of mixed layer so mixed layer depth may limit how far they rise in the water column affecting transport (MLD~yolk~)
-d) Higher sea surface is indicative of higher productivity and better conditions for copepods which may increase prey availability during preconditioning positively impacting recruitment (SSH~JA.c~)
+a)  Water column temperature during spawning acts as a cue with fish less likely to spawn at high temperatures but growth rate of larvae also increases resulting in a u-shaped relationship (TEMP~spawn~)
+b)  alongshore transport during the egg lifestage negatively impacts recruitment as northward advection away from juvenile nursery areas decreases recruitment (AST~egg~)
+c)  Mixed layer depth during the yolk-sac stage is negatively associated with recruitment as larvae aggregate at base of mixed layer so mixed layer depth may limit how far they rise in the water column affecting transport (MLD~yolk~)
+d)  Higher sea surface is indicative of higher productivity and better conditions for copepods which may increase prey availability during preconditioning positively impacting recruitment (SSH~JA.c~)
 e)  Mixed layer depth during the larval stage larvae aggregate at base of mixed layer so mixed layer depth may limit how far they rise in the water column affecting later transport, and possibly less competition and predation when mixed layer shallower (MLD~latelarv~)
 
-Based on the initial analysis by @vesfals2023 and the subsequent analysis using GLORYS (K. Marshall, pers. comm.) a suite of 11 environmental and ecological variables are used to interpret ecosystem conditions influencing Pacific hake recruitment in previsou assessments [@Johnson2025; @Edwards2026], five of which are derived from ocean model output: TEMP~spawn~, MLD~latelarv~, MLD~yolk~,  AST~egg~, SSH~JA.c~.
+Based on the initial analysis by @vestfals2023 and the subsequent analysis using GLORYS (K. Marshall, pers. comm.) a suite of 11 environmental and ecological variables are used to interpret ecosystem conditions influencing Pacific hake recruitment in previsou assessments [@johnson2025; @edwards2026], five of which are derived from ocean model output: TEMP~spawn~, MLD~latelarv~, MLD~yolk~, AST~egg~, SSH~JA.c~.
 
-## Development of MOM6-COBALT-NEP10k 
+## Development of MOM6-COBALT-NEP10k
 
-## Comparison of environmental indices of recruitment across ocean model products
+While global climate products are readily available and are useful for many regional applications (e.g., @brodie2023), available output generally includes a limited number of ocean variables and no biogeochemistry (@minobe2022). Further, the relatively coarse resolution of global models can be inadequate to resolve key coastal processes or to properly represent nearshore bathymetry and orography (e.g., @drenkard2021). Under NOAA’s Changing Ecosystems and Fisheries Initiative, a regional physical–biogeochemical ocean model for marine resource applications was developed that spans the entire Northeast Pacific domain, MOM6-COBALT-NEP10k (MOM6, @drenkard2025). This model couples the the Modular Ocean Model version 6 (MOM6) ocean model to the Sea Ice Simulator version 2 (SIS2) sea ice model and the Carbon, Ocean Biogeochemistry, and Lower Trophics (COBALT) biogeochemical model [@jacox2026]. In addition, MOM6 offers seasonal ocean forecasting [@jacox2026] from California to the Chukchi Sea with \~10 km horizontal resolution.
+
+Given the benefits of the MOM6 modeling system, specifically its regionally tailored resolution, basin-wide domain across the Northeast Pacific, biogeochemical coupling, and short-term forecasts, we derived oceanographic indices relevant to Pacific hake recruitment that have been included in previous risk tables as an alternative to ROMS and GLORYS based indices (TEMP~spawn~, MLD~latelarv~, MLD~yolk~, AST~egg~, SSH~JA.c~). In addition, we derived eddy kinetic energy during precondition from May - September (EKE~pre.MS.c~) given its relationship with recruitment based on ROMS based indices [@vestfals2023].
+
+## Comparison of oceanographic indices of recruitment across ocean model products
+
+We conducted a 3X3 comparison of MOM6, ROMS, and GLORYS oceanograpic indices of recruitment. We accessed MOM6 data from Earthmover using arraylake and xarray data processing pipelines in R using the reticulate package. For unstandardized indice we calculated the model relative bias as follows:
+
+$$
+\text{Bias} = \frac{1}{N} \sum_{k=1}^{N} \left(M_k - R_k \right) 
+$$ (M): Variable from the evaluated ocean model (e.g., temperature).
+
+(R): Variable from the reference ocean model
+
+(N): Total number of observations or time steps (1993 - 2010 for ROMs comparisons, 1993 - 2023 for non-ROMS comparisons)
+
+It is worth noting that bias is typically calculated using observational or "true" data. In this case, no model is "true" or "correct" and bias is just used to characterize the relative difference between two ocean model products.
+
+For standardized variables we calculated the correlation coefficient, r:
+
+$$
+r = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sqrt{\sum (x_i - \bar{x})^2 \, \sum (y_i - \bar{y})^2}}
+$$
 
 ## Reccommendations for future applications
 
@@ -72,7 +95,7 @@ roms_long<-old_roms%>%pivot_longer(
   )%>%filter(year>=1994&year<=2010)
 
 
-mom6<- read.csv('Output/hake2027.csv')
+mom6<- read.csv('../Output/hake2027.csv')
 mom6_long<-mom6%>%
   mutate(model="MOM6")%>%pivot_longer(
     cols =-c(year, model),       
@@ -202,17 +225,17 @@ roms_glorys_stand<-roms_glorys%>%
   left_join(data.frame(roms_glorys_bias))
 ```
 
-# Risk table variables
+## Comparison of ROMs and MOM6
 
-# Comparison of ROMs and MOM6
+Over the 1994 - 2010 domain, we compared six oceanographic indices between ROMS and MOM6: TEMP~spawn~, MLD~latelarv~, MLD~yolk~, AST~egg~, SSH~JA.c~, EKE~pre.MS.c~. We observed bias between the two models, particularly for mixed layer depth and eddy kinetic energy, and to a lesser extent, temperature (@fig-romsmom6-unst). Mixed layer depth, temperature, and sea surface height were highly correlated (r \> 0.6) between the two models (@fig-romsmom6-st) with transport (AST) only weakly correltated (0.4 \< r \> 0.2 ) and eddy kinetic energy was uncorrelated. This indicates there should be stable relationships between mixed layer depth, temperature, and sea surface height when transferring between the two models.
 
-```{r echo=FALSE}
+```{r echo=FALSE, warning=FALSE}
 #| label: fig-romsmom6-unst
-#| fig-cap: "Comparison of unstandardized oceanographic variables between MOM6 and ROMS."
+#| fig-cap: "Comparison of unstandardized oceanographic variables between MOM6 and ROMS 1994 - 2010."
 #| fig-width: 7
 #| fig-height: 5.5
 #| fig-dpi: 300
-#| out-width: "100%"
+#| out-width: "85%"
 
 risk_names <- list("EKEms.s", "TEMPspawn","ASTegg", "MLDyolk","SSHja.c", "MLDlatelarv")
 df_risk <- mom6_roms_stand %>% 
@@ -240,14 +263,13 @@ ggplot(data=df_risk, aes(x=year, y=values,col=model))+
 
 ```
 
-
-```{r echo=FALSE}
+```{r echo=FALSE, warning=FALSE}
 #| label: fig-romsmom6-st
-#| fig-cap: "Comparison of standardized oceanographic variables between MOM6 and ROMS."
+#| fig-cap: "Comparison of standardized oceanographic variables between MOM6 and ROMS 1994 - 2010."
 #| fig-width: 7
 #| fig-height: 5.5
 #| fig-dpi: 300
-#| out-width: "100%"
+#| out-width: "85%"
 
 
 ggplot(data=df_risk, aes(x=year, y=standardized_value,col=model))+
@@ -260,7 +282,18 @@ ggplot(data=df_risk, aes(x=year, y=standardized_value,col=model))+
   theme(legend.position = "bottom")
 ```
 
+## Comparison of GLORYS and MOM6
+
+Oceanographic indices of recruitment had less bias for MOM6 relative to GLORYS (@fig-glorysmom6-unst) compared to MOM6 relative to ROMS (@fig-romsmom6-unst). Indices were also more correlated, although eddy-kinetic-energy was not available for GLORYS. Transport was still weak-moderately correlated between the two models. This result is unsurprising, give lateral boundary and initial conditions for temperature, salinity, sea surface height, and momentum for MOM6 are derived from GLORYS (@drenkard2025).
+
 ```{r echo=FALSE, warning=FALSE}
+#| label: fig-glorysmom6-unst
+#| fig-cap: "Comparison of unstandardized oceanographic variables between MOM6 and GLORYS 1994 - 2023."
+#| fig-width: 7
+#| fig-height: 5.5
+#| fig-dpi: 300
+#| out-width: "85%"
+
 risk_names <- list("EKEms.s", "TEMPspawn","ASTegg", "MLDyolk","SSHja.c", "MLDlatelarv")
 df_risk <- mom6_glorys_stand %>% 
   filter(str_detect(variable, str_c(risk_names, collapse = "|")))
@@ -277,7 +310,15 @@ ggplot(data=df_risk, aes(x=year, y=values,col=model))+
   ) + 
   ggtitle("Unstandardized")+
   theme_classic()
+```
 
+```{r echo=FALSE, warning=FALSE}
+#| label: fig-glorysmom6-st
+#| fig-cap: "Comparison of unstandardized oceanographic variables between MOM6 and GLORYS."
+#| fig-width: 7
+#| fig-height: 5.5
+#| fig-dpi: 300
+#| out-width: "85%"
 ggplot(data=df_risk, aes(x=year, y=standardized_value,col=model))+
   geom_line()+
   facet_wrap(~variable, scales = "free_y")+
@@ -287,8 +328,18 @@ ggplot(data=df_risk, aes(x=year, y=standardized_value,col=model))+
   theme_classic()
 ```
 
+## Comparison of GLORYS and ROMS
+
+The correlations between GLORYS and ROMS based indices were to the comparisons between MOM6 and GLORYS. Transport remained only moderately correlated while other indices were highly correlated (@fig-gloryroms-st). Like the ROMS-MOM6 comparison, bias was apparent between mixed layer depth and temperature (@fig-gloryroms-unst)
 
 ```{r echo=FALSE, warning=FALSE}
+#| label: fig-gloryroms-unst
+#| fig-cap: "Comparison of unstandardized oceanographic variables between ROMS and GLORYS 1994 - 2010."
+#| fig-width: 7
+#| fig-height: 5.5
+#| fig-dpi: 300
+#| out-width: "85%"
+
 risk_names <- list("EKEms.s", "TEMPspawn","ASTegg", "MLDyolk","SSHja.c", "MLDlatelarv")
 df_risk <- roms_glorys_stand%>%
   filter(year>=1994&year<=2010) %>% 
@@ -306,7 +357,15 @@ ggplot(data=df_risk, aes(x=year, y=values,col=model))+
   ) + 
   ggtitle("Unstandardized")+
   theme_classic()
+```
 
+```{r echo=FALSE, warning=FALSE}
+#| label: fig-gloryroms-st
+#| fig-cap: "Comparison of standardized oceanographic variables between ROMS and GLORYS."
+#| fig-width: 7
+#| fig-height: 5.5
+#| fig-dpi: 300
+#| out-width: "85%"
 ggplot(data=df_risk, aes(x=year, y=standardized_value,col=model))+
   geom_line()+
   facet_wrap(~variable, scales = "free_y")+
@@ -316,6 +375,11 @@ ggplot(data=df_risk, aes(x=year, y=standardized_value,col=model))+
   theme_classic()
 ```
 
+## Additional ROMS-MOM6 comparions
+
+Based on these results, we expect the GLORYS, MOM6, and ROMS to perform equally well at characterizing temperature, mixed layer depth, and sea surface height as drivers of Pacific hake recruitment when used as standardized time series. The greatest differences between models were indices derived from seawater velocity (cross-shelf transport, alongshore transport, eddy kinetic energy). @richie2026 observed that correlations between MOM6-GLORYS were seasonally dependent for recruitment indices for Yellowtail rockfish. To further examine these differences, we show additional index comparisons between ROMS-MOM6 for AST, CST, and EKE. @richie2026 found that cross-shelf transport was uncorrelated to moderately correlated between GLORYS and MOM6 (r = -0.13 - 0.45) when derived from mean seawater velocity and coast angle and depth bins were unaccounted for, however, alongshore transport was generally strongly correlated (r = 0.77 - 0.9). When comparing all transport variables between MOM6 and GLORYS that represent true transport rather than seawater velocity, we find similar results, that would be reasonable with post processing differences: correlations for AST ranges from 0.39 - 0.82 (@fig-ast-stG). However, for CST variables are, again, essentially uncorrelated (@fig-cst-stG, r = -0.49 - 0.11 )
+
+Across all three variable types, correlations ranged from weakly to moderately correlated, with some life stages being more correlated than others. These differences are likely driven by seasonal and depth stratified differences between models. A re-evaluation of oceanographic indices of Pacific hake recruitment using MOM6 would be beneficial, both to characterize relationships post-2010 which was not available the initial ROMS evaluation and to account for differences observed between ocean model products.
 
 ```{r echo=FALSE, warning=FALSE, include=FALSE}
 
@@ -329,6 +393,9 @@ ggplot(data=df_temp, aes(x=year, y=values,col=model))+
     geom_text(data=df_temp%>%filter(model=='ROMS'),aes(x = xtext, y=9, label = paste0("bias = ", bias))) +
   ggtitle("Unstandardized")+
   theme_classic()
+```
+
+```{r echo=FALSE, warning=FALSE, include=FALSE}
 
 ggplot(data=df_temp, aes(x=year, y=standardized_value,col=model))+
   geom_line()+
@@ -341,8 +408,7 @@ ggplot(data=df_temp, aes(x=year, y=standardized_value,col=model))+
 
 ```
 
-
-```{r echo=FALSE, include=FALSE}
+```{r echo=FALSE, include=FALSE, warning=FALSE}
 
 df_ssh <- mom6_roms_stand %>%
   filter(str_detect(variable, "SSH"))
@@ -365,7 +431,7 @@ ggplot(data=df_ssh, aes(x=year, y=standardized_value,col=model))+
 
 ```
 
-```{r echo=FALSE, include=FALSE}
+```{r echo=FALSE, include=FALSE, warning=FALSE}
 
 df_mld <- mom6_roms_stand %>%
   filter(str_detect(variable, "MLD"))
@@ -388,7 +454,7 @@ ggplot(data=df_mld, aes(x=year, y=standardized_value,col=model))+
 
 ```
 
-```{r echo=FALSE, include=FALSE}
+```{r echo=FALSE, include=FALSE, warning=FALSE}
 
 df_cst <- mom6_roms_stand %>%
   filter(str_detect(variable, "CST"))
@@ -399,6 +465,15 @@ ggplot(data=df_cst, aes(x=year, y=values,col=model))+
   geom_text(data=df_cst%>%filter(model=='ROMS'),aes(x = xtext, y=0.02, label = paste0("bias = ", bias))) +
   ggtitle("Unstandardized")+
   theme_classic()
+```
+
+```{r echo=FALSE, warning=FALSE}
+#| label: fig-cst-st
+#| fig-cap: "Comparison of standardized cross-shelf transport variables between ROMS and MOM6."
+#| fig-width: 7
+#| fig-height: 5.5
+#| fig-dpi: 300
+#| out-width: "85%"
 
 ggplot(data=df_cst, aes(x=year, y=standardized_value,col=model))+
   geom_line()+
@@ -411,7 +486,7 @@ ggplot(data=df_cst, aes(x=year, y=standardized_value,col=model))+
 
 ```
 
-```{r echo=FALSE, include=FALSE}
+```{r echo=FALSE, include=FALSE, warning=FALSE}
 
 df_ast <- mom6_roms_stand %>%
   filter(str_detect(variable, "AST"))
@@ -422,6 +497,56 @@ ggplot(data=df_ast, aes(x=year, y=values,col=model))+
   ggtitle("Unstandardized")+
     geom_text(data=df_ast%>%filter(model=='ROMS'),aes(x = xtext, y=0.05, label = paste0("bias = ", bias))) +
   theme_classic()
+```
+
+```{r echo=FALSE, warning=FALSE}
+#| label: fig-ast-stG
+#| fig-cap: "Comparison of standardized alongshore transport variables between GLORYS and MOM6."
+#| fig-width: 7
+#| fig-height: 5.5
+#| fig-dpi: 300
+#| out-width: "85%"
+df_ast <- mom6_glorys_stand %>%
+  filter(str_detect(variable, "AST"))
+
+ggplot(data=df_ast, aes(x=year, y=standardized_value,col=model))+
+  geom_line()+
+  facet_wrap(~variable)+
+  ggtitle("Standardized")+
+  ylim(ylim)+
+  geom_text(data=df_ast%>%filter(model=='GLORYS'),aes(x = xtext, y = ytext,label = paste0("r = ", corr)))+
+  theme_classic()
+```
+
+```{r echo=FALSE, warning=FALSE}
+#| label: fig-cst-stG
+#| fig-cap: "Comparison of standardized cross-shelf transport variables between GLORYS and MOM6."
+#| fig-width: 7
+#| fig-height: 5.5
+#| fig-dpi: 300
+#| out-width: "85%"
+df_cst <- mom6_glorys_stand %>%
+  filter(str_detect(variable, "CST"))
+
+ggplot(data=df_cst, aes(x=year, y=standardized_value,col=model))+
+  geom_line()+
+  facet_wrap(~variable)+
+  ggtitle("Standardized")+
+  ylim(ylim)+
+  geom_text(data=df_cst%>%filter(model=='GLORYS'),aes(x = xtext, y = ytext,label = paste0("r = ", corr)))+
+  theme_classic()
+```
+
+```{r echo=FALSE, warning=FALSE}
+#| label: fig-ast-st
+#| fig-cap: "Comparison of standardized along-shore transport oceanographic variables between ROMS and MOM6."
+#| fig-width: 7
+#| fig-height: 5.5
+#| fig-dpi: 300
+#| out-width: "85%"
+
+df_ast <- mom6_roms_stand %>%
+  filter(str_detect(variable, "AST"))
 
 ggplot(data=df_ast, aes(x=year, y=standardized_value,col=model))+
   geom_line()+
@@ -434,7 +559,7 @@ ggplot(data=df_ast, aes(x=year, y=standardized_value,col=model))+
 
 ```
 
-```{r echo=FALSE, include=FALSE}
+```{r echo=FALSE, include=FALSE, warning=FALSE}
 
 df_eke <- mom6_roms_stand %>%
   filter(str_detect(variable, "EKE"))
@@ -445,7 +570,16 @@ ggplot(data=df_eke, aes(x=year, y=values,col=model))+
       geom_text(data=df_eke%>%filter(model=='ROMS'),aes(x = xtext, y=0.02, label = paste0("bias = ", bias))) +
   ggtitle("Unstandardized")+
   theme_classic()
+```
 
+```{r echo=FALSE,  warning=FALSE}
+#| label: fig-EKE-st
+#| fig-cap: "Comparison of standardized eddy-kinetic-energy oceanographic variables between ROMS and MOM6."
+#| fig-width: 7
+#| fig-height: 5.5
+#| fig-dpi: 300
+#| out-width: "85%"  
+  
 ggplot(data=df_eke, aes(x=year, y=standardized_value,col=model))+
   geom_line()+
   facet_wrap(~variable)+
